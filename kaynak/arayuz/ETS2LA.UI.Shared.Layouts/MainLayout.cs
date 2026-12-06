@@ -146,8 +146,7 @@ public class MainLayout : LayoutComponentBase
 			__builder.AddMarkupContent(83, "<span class=\"arc-nav-ad\">Oyun Değiştir</span>");
 			__builder.CloseElement();
 		}
-		// ARC: ETS2LA atfı her sayfada görünür; Ayarlar > Açık Kaynak'a gider
-		__builder.AddMarkupContent(9500, "<a href=\"/settings/opensource\" title=\"ETS2LA ücretsiz ve açık kaynaktır\" style=\"display:block;margin:8px 4px 2px;text-align:center;font-size:10px;line-height:1.3;color:#8a83a0;text-decoration:none\"><span style=\"display:block;color:#c4a8ff;font-weight:700\">ETS2LA</span>tabanlı</a>");
+		// ARC (2026-12-06): sol alttaki "ETS2LA tabanlı" yazısı kullanıcı isteğiyle kaldırıldı; atıf Ayarlar > Lisanslar sayfasında
 		__builder.CloseElement();
 		__builder.CloseElement();
 		if (!WindowState.Current.IsSidebarOpen)

@@ -95,7 +95,7 @@ public class SettingsLayout : LayoutComponentBase
 			bottomButtons = __value;
 		});
 		__builder.OpenComponent<SidebarButton>(60);
-		__builder.AddComponentParameter(61, "Name", "Açık Kaynak");
+		__builder.AddComponentParameter(61, "Name", "Lisanslar");
 		__builder.AddComponentParameter(62, "Path", "/settings/opensource");
 		__builder.CloseComponent();
 		__builder.CloseElement();

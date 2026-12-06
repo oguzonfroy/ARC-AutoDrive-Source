@@ -147,7 +147,6 @@ public class MainLayout : LayoutComponentBase
 			__builder.AddMarkupContent(83, "<span class=\"arc-nav-ad\">Oyun Değiştir</span>");
 			__builder.CloseElement();
 		}
-		__builder.AddMarkupContent(9500, "<a href=\"/settings/opensource\" title=\"ETS2LA ücretsiz ve açık kaynaktır\" style=\"display:block;margin:8px 4px 2px;text-align:center;font-size:10px;line-height:1.3;color:#8a83a0;text-decoration:none\"><span style=\"display:block;color:#c4a8ff;font-weight:700\">ETS2LA</span>tabanlı</a>");
 		__builder.CloseElement();
 		__builder.CloseElement();
 		if (!WindowState.Current.IsSidebarOpen)
@@ -200,7 +199,7 @@ public class MainLayout : LayoutComponentBase
 		}
 		catch (Exception ex)
 		{
-			Logger.Error("ARC Discord bağlantısı açılamadı: " + ex.Message, "C:\\Users\\dev\\arc-harita\\yeni\\ui_kaynak\\ETS2LA.UI.Shared.Layouts\\MainLayout.cs", 205);
+			Logger.Error("ARC Discord bağlantısı açılamadı: " + ex.Message, "C:\\Users\\dev\\arc-harita\\yeni\\ui_kaynak\\ETS2LA.UI.Shared.Layouts\\MainLayout.cs", 204);
 		}
 	}
 
