@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ETS2LA.Logging\ETS2LA.Logging.csproj" />
+    <ProjectReference Include="..\ETS2LA.Controls\ETS2LA.Controls.csproj" />
+    <ProjectReference Include="..\ETS2LA.Notifications\ETS2LA.Notifications.csproj" />
+    <ProjectReference Include="..\ETS2LA.Backend\ETS2LA.Backend.csproj" />
+    <ProjectReference Include="..\ETS2LA.Game\ETS2LA.Game.csproj" />
+    <ProjectReference Include="..\ETS2LA.Settings\ETS2LA.Settings.csproj" />
+  </ItemGroup>
+
+  <!-- ARC: ETS2LA.Game TruckLib'i kurulu paketten DLL olarak alır; DLL başvurusu projeden projeye geçmediği için burada da gerekir -->
+  <PropertyGroup>
+    <AutoDriveKlasoru Condition="'$(AutoDriveKlasoru)' == ''">C:\Program Files\ARC Studio\ARC APP\ETS2 Auto Drive</AutoDriveKlasoru>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(AutoDriveKlasoru)\TruckLib*.dll" Private="false" />
+  </ItemGroup>
+</Project>

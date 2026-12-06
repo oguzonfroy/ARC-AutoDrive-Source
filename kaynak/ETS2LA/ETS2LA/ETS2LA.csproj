@@ -1,0 +1,83 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>ETS2LA.manifest</ApplicationManifest>
+
+    <Title>ARC APP</Title>
+    <AssemblyTitle>ARC APP</AssemblyTitle>
+    <Product>ARC APP</Product>
+    <Company>ARC Studio</Company>
+    <ApplicationIcon>arc.ico</ApplicationIcon>
+    <Description>Self driving for ETS2 and ATS.</Description>
+
+    <!-- This is a fallback, if you see it in app, git is broken -->
+    <Version>1970.1.1</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry" Version="1.16.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.16.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.16.0" />
+    <PackageReference Include="Velopack" Version="0.0.1298" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ETS2LA.Overlay\ETS2LA.Overlay.csproj" />
+    <ProjectReference Include="..\ETS2LA.Backend\ETS2LA.Backend.csproj" />
+    <ProjectReference Include="..\ETS2LA.Telemetry\ETS2LA.Telemetry.csproj" />
+    <ProjectReference Include="..\ETS2LA.State\ETS2LA.State.csproj" />
+    <ProjectReference Include="..\ETS2LA.Settings\ETS2LA.Settings.csproj" />
+    <ProjectReference Include="..\ETS2LA.Networking\ETS2LA.Networking.csproj" />
+    <ProjectReference Include="..\ETS2LA.UI\ETS2LA.UI.csproj" />
+    <ProjectReference Include="..\ETS2LA.Translations\ETS2LA.Translations.csproj" />
+  </ItemGroup>
+
+  <Target Name="SetDynamicVersion" BeforeTargets="BeforeCompile;CoreCompile">
+    <Exec Command="git rev-list --count HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitCount" />
+    </Exec>
+    
+    <PropertyGroup>
+      <GitCommitCount Condition="'$(GitCommitCount)' == ''">0</GitCommitCount>
+      <!-- ARC: bu depo zip'ten kuruldu, commit sayısı orijinalden çok az; eklentiler sürümden uyumluluk
+           kontrol ettiği için orijinal ETS2LA deposunun commit sayısı kullanılır (2026-11-02'de 5251). -->
+      <GitCommitCount>5251</GitCommitCount>
+      <_BuildYear>$([System.DateTime]::Now.ToString("yyyy"))</_BuildYear>
+      <_BuildMonth>$([System.Int32]::Parse($([System.DateTime]::Now.ToString("MM"))))</_BuildMonth>
+ 
+      <Version>$(_BuildYear).$(_BuildMonth).$(GitCommitCount)</Version>
+      <PackageVersion>$(Version)</PackageVersion>
+      <AssemblyVersion>$(Version)</AssemblyVersion>
+      <FileVersion>$(Version)</FileVersion>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="CopyAssets" AfterTargets="Build">
+    <ItemGroup>
+      <AssetFiles Include="$(MSBuildThisFileDirectory)..\Assets\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(OutputPath)Assets\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyLibdeflate" AfterTargets="Build">
+    <Copy SourceFiles="..\ETS2LA.Game\libs\libdeflate.dll" DestinationFolder="$(OutputPath)" />
+  </Target>
+
+  <Target Name="CopyWwwroot" AfterTargets="Build">
+    <ItemGroup>
+      <AssetFiles Include="$(MSBuildThisFileDirectory)..\ETS2LA.UI\wwwroot\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(OutputPath)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(OS)' == 'Unix'">
+    <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
+  </PropertyGroup>
+</Project>

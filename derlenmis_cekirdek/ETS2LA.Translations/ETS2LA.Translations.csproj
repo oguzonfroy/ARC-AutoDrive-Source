@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.Translations</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="ETS2LA.Translations.Localization.de.po" />
+    <None Remove="ETS2LA.Translations.Localization.es_US.po" />
+    <None Remove="ETS2LA.Translations.Localization.et.po" />
+    <None Remove="ETS2LA.Translations.Localization.fi.po" />
+    <None Remove="ETS2LA.Translations.Localization.fr.po" />
+    <None Remove="ETS2LA.Translations.Localization.hi-hinglish.po" />
+    <None Remove="ETS2LA.Translations.Localization.hu.po" />
+    <None Remove="ETS2LA.Translations.Localization.ja.po" />
+    <None Remove="ETS2LA.Translations.Localization.ko.po" />
+    <None Remove="ETS2LA.Translations.Localization.pl.po" />
+    <None Remove="ETS2LA.Translations.Localization.ru.po" />
+    <None Remove="ETS2LA.Translations.Localization.sk.po" />
+    <None Remove="ETS2LA.Translations.Localization.th.po" />
+    <None Remove="ETS2LA.Translations.Localization.tr.po" />
+    <None Remove="ETS2LA.Translations.Localization.vi.po" />
+    <None Remove="ETS2LA.Translations.Localization.zh_Hans.po" />
+    <None Remove="ETS2LA.Translations.Localization.zh_Hant.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.de.po" LogicalName="ETS2LA.Translations.Localization.de.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.es_US.po" LogicalName="ETS2LA.Translations.Localization.es_US.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.et.po" LogicalName="ETS2LA.Translations.Localization.et.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.fi.po" LogicalName="ETS2LA.Translations.Localization.fi.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.fr.po" LogicalName="ETS2LA.Translations.Localization.fr.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.hi-hinglish.po" LogicalName="ETS2LA.Translations.Localization.hi@hinglish.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.hu.po" LogicalName="ETS2LA.Translations.Localization.hu.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.ja.po" LogicalName="ETS2LA.Translations.Localization.ja.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.ko.po" LogicalName="ETS2LA.Translations.Localization.ko.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.pl.po" LogicalName="ETS2LA.Translations.Localization.pl.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.ru.po" LogicalName="ETS2LA.Translations.Localization.ru.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.sk.po" LogicalName="ETS2LA.Translations.Localization.sk.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.th.po" LogicalName="ETS2LA.Translations.Localization.th.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.tr.po" LogicalName="ETS2LA.Translations.Localization.tr.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.vi.po" LogicalName="ETS2LA.Translations.Localization.vi.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.zh_Hans.po" LogicalName="ETS2LA.Translations.Localization.zh_Hans.po" />
+    <EmbeddedResource Include="ETS2LA.Translations.Localization.zh_Hant.po" LogicalName="ETS2LA.Translations.Localization.zh_Hant.po" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Parlot">
+      <HintPath>Parlot.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Localization.Abstractions">
+      <HintPath>..\..\..\..\..\..\Program Files\dotnet\shared\Microsoft.AspNetCore.App\10.0.14\Microsoft.Extensions.Localization.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="GTranslate">
+      <HintPath>GTranslate.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
+      <HintPath>..\..\..\..\..\..\Program Files\dotnet\shared\Microsoft.AspNetCore.App\10.0.14\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="OrchardCore.Localization.Abstractions">
+      <HintPath>OrchardCore.Localization.Abstractions.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.State</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="ETS2LA.Game">
+      <HintPath>ETS2LA.Game.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Notifications">
+      <HintPath>ETS2LA.Notifications.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Controls">
+      <HintPath>ETS2LA.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Backend">
+      <HintPath>ETS2LA.Backend.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Audio">
+      <HintPath>ETS2LA.Audio.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Core">
+      <HintPath>TruckLib.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

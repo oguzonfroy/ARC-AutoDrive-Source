@@ -1,0 +1,89 @@
+@page "/start"
+
+@using System.Diagnostics
+@using ETS2LA.Game;
+@using static ETS2LA.Translations.T;
+
+@code {
+    private List<Installation> Games {
+        get => GameHandler.Current.Installations;
+    }
+
+    private void StartGame(Installation game)
+    {
+        string path = game.ExecutablePath;
+        if (!File.Exists(path))
+        {
+            UserInterface.Current.Window.ShowMessageOnTop(_("Game not found"), _("The selected game executable was not found."));
+            return;
+        }
+        #if WINDOWS
+            Process.Start(path);
+        #else
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true
+            });
+        #endif
+    }
+
+    private string? truckersMP = ArcHub.TruckersMpBul();
+
+    private void StartTruckersMP()
+    {
+        truckersMP = ArcHub.TruckersMpBul();
+        if (truckersMP == null) return;
+        Process.Start(new ProcessStartInfo(truckersMP) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(truckersMP)! });
+    }
+
+    private void SelectTruckersMP()
+    {
+        string[] paths = UserInterface.Current.Window.ShowOpenFile(
+            "TruckersMP Launcher",
+            filters: new[] { ("TruckersMP Launcher", new[] { ".exe" }) }
+        );
+        if (paths.FirstOrDefault() is not string path || !File.Exists(path)) return;
+        WindowSettings.Current.TruckersMPPath = path;
+        WindowSettings.Current.Save();
+        truckersMP = path;
+    }
+
+    private void DownloadTruckersMP()
+    {
+        Process.Start(new ProcessStartInfo("https://truckersmp.com/download") { UseShellExecute = true });
+    }
+}
+
+<div class="flex flex-col w-108 m-5 ml-8 gap-6">
+    <div class="flex flex-col gap-2">
+        <h2 class="font-bold text-[18px]">TruckersMP</h2>
+        @if (truckersMP != null)
+        {
+            <button class="button button-accent w-full!" @onclick="StartTruckersMP">TruckersMP'de Başlat</button>
+            <p class="description text-[11px]! break-all">@truckersMP</p>
+            <button class="button button-small self-start" @onclick="SelectTruckersMP">Başka konum seç</button>
+        }
+        else
+        {
+            <p class="description">TruckersMP launcher'ı bulunamadı. Kuruluysa konumunu seç, değilse indir.</p>
+            <div class="flex gap-2">
+                <button class="button button-accent" @onclick="SelectTruckersMP">Konumu seç</button>
+                <button class="button" @onclick="DownloadTruckersMP">İndir</button>
+            </div>
+        }
+    </div>
+
+    <div class="flex flex-col gap-2">
+        <h2 class="font-bold text-[18px]">Tek oyunculu</h2>
+        @foreach (var game in Games)
+        {
+            <button class="button w-full!" @onclick="@(() => StartGame(game))">Oyunu Başlat</button>
+            <p class="description text-[11px]! break-all">@game.ExecutablePath</p>
+        }
+        @if (Games.Count == 0)
+        {
+            <p class="description">Oyun bulunamadı. Ayarlar → Oyun SDK'sı sayfasından ekleyebilirsin.</p>
+        }
+    </div>
+</div>

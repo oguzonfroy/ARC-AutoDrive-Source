@@ -1,0 +1,443 @@
+@page "/"
+@inject NavigationManager Navigation
+@using static ETS2LA.Translations.T
+@using ETS2LA.Translations
+
+@using ETS2LA.UI.Shared.Components
+@using Velopack
+@using Velopack.Logging
+@using Velopack.Sources
+@using ETS2LA.State
+@using ETS2LA.Backend.Events
+@using ETS2LA.Networking
+@using ETS2LA.Networking.Updates
+@using ETS2LA.Networking.News
+@using ETS2LA.Notifications
+@using Markdig
+@using ETS2LA.Overlay
+@using ETS2LA.Settings.Global
+@implements IDisposable
+
+@code {
+    List<string> Sponsors = new List<string>
+    {
+        "AkhtiveLzz",
+        "Lun011666",
+        "luuukske",
+        "McAs13",
+        "Private Sponsor",
+        "Private Sponsor"
+    };
+
+    bool alreadyChecked = false;
+    bool sponsorBadgeLoaded = false;
+    bool sponsorBadgeFailed = false;
+
+    bool NewsSettingsDialogOpen = false;
+    bool UserExpiredDialogueOpen => NetworkingClient.Current.TokenExpired;
+
+    private static readonly MarkdownPipeline Pipeline = 
+        new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+
+    class ArticleWrapper
+    {
+        public Article Article { get; set; }
+        public bool IsExpanded { get; set; } = false;
+
+        public string RenderedTitle;
+        public string RenderedContentSummary;
+        public string RenderedContent;
+
+        public string TranslatedTitle { get; set; } = string.Empty;
+        public string TranslatedContentSummary { get; set; } = string.Empty;
+        public string TranslatedContent { get; set; } = string.Empty;
+    }
+
+    List<ArticleWrapper> ArticleWrappers = new List<ArticleWrapper>();
+
+    // ARC: oyun içi pencereler (eklenti pencereleri ve FPS) burada göz düğmesiyle açılıp kapanır
+    List<(string Title, bool Open)> OverlayWindows = new();
+    System.Threading.Timer? overlayTimer;
+
+    void RefreshOverlayWindows()
+    {
+        try { OverlayWindows = OverlayHandler.Current.GetWindows(); } catch { }
+        InvokeAsync(StateHasChanged);
+    }
+
+    void ToggleOverlayWindow(string title, bool open)
+    {
+        OverlayHandler.Current.SetWindowOpen(title, !open);
+        RefreshOverlayWindows();
+    }
+
+    bool UnlimitedSpeed => AssistanceSettings.Current.MaximumSpeed <= 0
+        && !AssistanceSettings.Current.EnabledTrafficRules.Contains(TrafficRule.Speedlimits);
+
+    // Açıkken ne üst hız sınırı ne de yol tabelasındaki limit hedef hızı aşağı çeker; hız tuşlarla seçilir
+    void ToggleUnlimitedSpeed()
+    {
+        var settings = AssistanceSettings.Current;
+        bool enable = !UnlimitedSpeed;
+        settings.MaximumSpeed = 0;
+        settings.EnabledTrafficRules = enable
+            ? settings.EnabledTrafficRules.Where(r => r != TrafficRule.Speedlimits).ToList()
+            : settings.EnabledTrafficRules.Append(TrafficRule.Speedlimits).Distinct().ToList();
+        settings.Save();
+    }
+
+    void ToggleDriveHud()
+    {
+        var settings = OverlaySettingsHandler.Current.GetSettings();
+        settings.ShowDriveHud = !settings.ShowDriveHud;
+        OverlaySettingsHandler.Current.Save();
+    }
+
+    void TogglePerformance()
+    {
+        OverlayHandler.Current.PerformanceVisible = !OverlayHandler.Current.PerformanceVisible;
+        RefreshOverlayWindows();
+    }
+
+    public void Dispose() => overlayTimer?.Dispose();
+
+    // ARC: ilk açılış tanıtımı (Atla ile geçilir, "Nasıl Kurulur"dan tekrar açılır)
+    bool tanitimAcik = !WindowSettings.Current.ArcIntroSeen;
+    int tanitimAdim = 0;
+
+    void TanitimiKapat()
+    {
+        tanitimAcik = false;
+        WindowSettings.Current.ArcIntroSeen = true;
+        WindowSettings.Current.Save();
+    }
+
+    void TanitimdanGit(string yol)
+    {
+        TanitimiKapat();
+        Navigation.NavigateTo(yol);
+    }
+
+    // ARC: sürüş modu ve sürüşü aç/kapat menüden seçilir, tuşla döngüye gerek yok
+    static readonly (DrivingMode Mode, string Name, string Info)[] DrivingModes =
+    {
+        (DrivingMode.FullSelfDriving, "Tam otomatik sürüş", "Direksiyon ve hız birlikte"),
+        (DrivingMode.LaneAssistOnly, "Yalnız şerit takibi", "Direksiyon ARC'de, gaz ve fren sende"),
+        (DrivingMode.AdaptiveCruiseControlOnly, "Yalnız adaptif hız", "Gaz ve fren ARC'de, direksiyon sende"),
+    };
+
+    void SelectDrivingMode(DrivingMode mode)
+    {
+        ApplicationState.Current.DrivingMode = mode;
+        StateHasChanged();
+    }
+
+    void ToggleAssists()
+    {
+        ApplicationState.Current.SetAssistsEnabled(!ApplicationState.Current.EnableAssists);
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if(!WindowSettings.Current.HasCompletedOnboarding)
+        {
+            Navigation.NavigateTo("/onboarding", true);
+        }
+
+        if (!alreadyChecked)
+        {
+            Task.Run(() => CheckForUpdates());
+            Task.Run(() => LoadNewsArticles());
+            alreadyChecked = true;
+        }
+
+        overlayTimer = new System.Threading.Timer(_ => RefreshOverlayWindows(), null, 0, 2000);
+
+    }
+
+    private async void LoadNewsArticles()
+    {
+        var language = StateSettingsHandler.Current.GetSettings().DisplayLanguage;
+        foreach (var article in NetworkingClient.Current.News.Articles)
+        {
+            var containsPluginUpdate = article.Content.Contains("plugin update", StringComparison.OrdinalIgnoreCase) || article.Content.Contains("library update", StringComparison.OrdinalIgnoreCase);
+            var official = article.Author.Equals("ETS2LA Team", StringComparison.OrdinalIgnoreCase) || article.Author.Equals("Tumppi066", StringComparison.OrdinalIgnoreCase);
+            if (!WindowSettings.Current.ShowPluginUpdates && containsPluginUpdate)
+                continue;
+            if (WindowSettings.Current.OnlyFromOfficialUsers && !official)
+                continue;
+
+            ArticleWrappers.Add(new ArticleWrapper { 
+                Article = article,
+                RenderedTitle = Markdown.ToHtml(article.Title ?? string.Empty, Pipeline),
+                RenderedContentSummary = Markdown.ToHtml(article.ContentSummary ?? string.Empty, Pipeline),
+                RenderedContent = Markdown.ToHtml(article.Content ?? string.Empty, Pipeline)
+            });
+        }
+
+        InvokeAsync(StateHasChanged);
+        if (!WindowSettings.Current.TranslateNews || language.Code == "en")
+            return;
+
+        foreach (var wrapper in ArticleWrappers)
+        {
+            var titleTranslationTask = new DynamicTranslationTask(wrapper.Article.Title ?? string.Empty, language.Code.Replace("_", "-"));
+            var contentSummaryTranslationTask = new DynamicTranslationTask(wrapper.Article.ContentSummary ?? string.Empty, language.Code.Replace("_", "-"));
+            var contentTranslationTask = new DynamicTranslationTask(wrapper.Article.Content ?? string.Empty, language.Code.Replace("_", "-"));
+
+            titleTranslationTask.OnTranslationCompleted += (translatedText) => {
+                wrapper.TranslatedTitle = translatedText;
+                wrapper.RenderedTitle = Markdown.ToHtml(translatedText, Pipeline);
+            };
+            contentSummaryTranslationTask.OnTranslationCompleted += (translatedText) => {
+                wrapper.TranslatedContentSummary = translatedText;
+                wrapper.RenderedContentSummary = Markdown.ToHtml(translatedText, Pipeline);
+            };
+            contentTranslationTask.OnTranslationCompleted += (translatedText) => {
+                wrapper.TranslatedContent = translatedText;
+                wrapper.RenderedContent = Markdown.ToHtml(translatedText, Pipeline);
+            };
+
+            await Task.WhenAll(
+                Task.Run(() => titleTranslationTask.StartTranslationAsync()),
+                Task.Run(() => contentSummaryTranslationTask.StartTranslationAsync()),
+                Task.Run(() => contentTranslationTask.StartTranslationAsync())
+            );
+
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void CheckForUpdates()
+    {
+        return; // ARC: ETS2LA güncellemesi ARC sürümünün üstüne yazacağı için kapalı
+        NotificationHandler.Current.SendNotification(new ETS2LA.Notifications.Notification{
+            Id = "ETS2LA.UI.Settings.Updates.CheckingForUpdates",
+            Title = _("Checking for updates..."),
+            Content = _("This might take a while depending on your internet connection and the source."),
+            IsProgressIndeterminate = true,
+        });
+
+        var updateManager = Updater.Current.UpdateManager;
+        UpdateInfo? latestUpdateInfo = null;
+        try
+        {
+            latestUpdateInfo = updateManager.CheckForUpdates();
+        } 
+        catch 
+        {
+            NotificationHandler.Current.CloseNotification("ETS2LA.UI.Settings.Updates.CheckingForUpdates");
+            NotificationHandler.Current.SendNotification(new ETS2LA.Notifications.Notification{
+                Id = "ETS2LA.UI.Settings.Updates.ErrorCheckingForUpdates",
+                Title = _("Error Checking for Updates"),
+                Content = _("An error occurred while checking for updates."),
+                IsProgressIndeterminate = false,
+                Level = NotificationLevel.Warning
+            });
+            return;
+        }
+
+        if (latestUpdateInfo != null)
+        {
+            NotificationHandler.Current.CloseNotification("ETS2LA.UI.Settings.Updates.CheckingForUpdates");
+            NotificationHandler.Current.SendNotification(new ETS2LA.Notifications.Notification{
+                Id = "ETS2LA.UI.Settings.Updates.UpdateAvailable",
+                Title = _("Update Available"),
+                Content = _("A new update is available: {0}", latestUpdateInfo.TargetFullRelease?.Version.ToString() ?? _("Unknown Version")),
+                IsProgressIndeterminate = false,
+                Level = NotificationLevel.Warning,
+                Actions = new List<NotificationAction>
+                {
+                    new NotificationAction
+                    {
+                        Label = _("Open Update Page"),
+                        Action = () =>
+                        {
+                            Events.Current.Publish("ETS2LA.UI.Navigate", "/settings/updates");
+                        }
+                    }
+                }
+            });
+        }
+        else
+        {
+            NotificationHandler.Current.CloseNotification("ETS2LA.UI.Settings.Updates.CheckingForUpdates");
+            NotificationHandler.Current.SendNotification(new ETS2LA.Notifications.Notification{
+                Id = "ETS2LA.UI.Settings.Updates.NoUpdateAvailable",
+                Title = _("No Update Available"),
+                Content = _("You are running the latest version."),
+                IsProgressIndeterminate = false,
+                Level = NotificationLevel.Success
+            });
+        }
+    }
+
+    void OpenInBrowser(string url)
+    {
+        UserInterfaceUtils.OpenUrl(url);
+    }
+
+    void OnSponsorBadgeLoaded()
+    {
+        sponsorBadgeLoaded = true;
+        sponsorBadgeFailed = false;
+    }
+
+    void OnSponsorBadgeFailed()
+    {
+        sponsorBadgeLoaded = false;
+        sponsorBadgeFailed = true;
+    }
+
+    void OpenSponsorPage()
+    {
+        UserInterfaceUtils.OpenUrl("https://github.com/sponsors/Tumppi066");
+    }
+}
+
+<div class="flex flex-col w-full gap-10 p-6 lg:flex-row lg:gap-6">
+    @* ARC: ETS2LA haber sütunu yerine ARC karşılama alanı *@
+    <section class="arc-hero flex-1 min-w-0">
+        <p class="arc-etiket">ARC STUDIO · ETS2 · ATS</p>
+        <h1 class="arc-baslik">ETS2 Auto Drive</h1>
+        <p class="description text-[13px]! max-w-xl mt-2">Tırın yolda: şerit takibi, hız kontrolü ve harita ile otomatik sürüş. Oyunu aç, Eklentiler'den sürüşü etkinleştir, gerisini ARC yapsın.</p>
+        <div class="flex flex-wrap gap-2 mt-5">
+            <span class="arc-cip" style="animation-delay:.05s">Şerit takibi</span>
+            <span class="arc-cip" style="animation-delay:.15s">Adaptif hız</span>
+            <span class="arc-cip" style="animation-delay:.25s">Harita ve rota</span>
+        </div>
+    </section>
+    <section class="arc-hero lg:w-96 shrink-0">
+        <p class="arc-etiket">SÜRÜŞ</p>
+        <h2 class="font-bold text-[18px]">Sürüş modu</h2>
+        <div class="flex flex-col gap-1 mt-3">
+            @foreach (var (mode, name, info) in DrivingModes)
+            {
+                var m = mode;
+                var selected = ApplicationState.Current.DrivingMode == m;
+                <button class=@("arc-menu flex flex-col items-start px-3 py-2 rounded-md text-left" + (selected ? " aktif" : ""))
+                        aria-pressed="@selected" @onclick="@(() => SelectDrivingMode(m))">
+                    <span class="text-[13px] font-semibold">@name</span>
+                    <span class="description text-[11px]!">@info</span>
+                </button>
+            }
+        </div>
+        <button class=@("button w-full! mt-3 " + (ApplicationState.Current.EnableAssists ? "" : "button-accent")) @onclick="ToggleAssists">
+            @(ApplicationState.Current.EnableAssists ? "Sürüşü durdur" : "Sürüşü başlat")
+        </button>
+        <p class="description text-[11px]! mt-1">@(ApplicationState.Current.EnableAssists ? "Sürüş açık." : "Sürüş kapalı.") Tuşlar da çalışmaya devam eder.</p>
+
+        <button class=@("arc-menu flex flex-col items-start px-3 py-2 rounded-md text-left mt-3 w-full" + (UnlimitedSpeed ? " aktif" : ""))
+                aria-pressed="@UnlimitedSpeed" @onclick="ToggleUnlimitedSpeed">
+            <span class="text-[13px] font-semibold">Sınırsız hız: @(UnlimitedSpeed ? "Açık" : "Kapalı")</span>
+            <span class="description text-[11px]!">Hız sınırı uygulanmaz, hızı ↑ ve ↓ tuşlarıyla sen seçersin</span>
+        </button>
+
+        <div class="h-6"></div>
+        <p class="arc-etiket">OYUN İÇİ</p>
+        <h2 class="font-bold text-[18px]">Oyun içi pencereler</h2>
+        <p class="description text-[12px]! mt-1">Oyunda kendiliğinden açılmazlar. Görmek istediğini göz düğmesiyle aç. Oyun duraklatılmışken ya da Alt+Tab ile çıkınca başlığından sürükleyip köşesinden boyutlandırabilirsin; sürerken sağ Alt'a basılı tut.</p>
+        <div class="flex flex-col gap-1 mt-4">
+            @{ var hud = OverlaySettingsHandler.Current.GetSettings().ShowDriveHud; }
+            <button class=@("arc-menu flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left" + (hud ? " aktif" : ""))
+                    aria-pressed="@hud" title=@(hud ? "Gizle" : "Göster") @onclick="ToggleDriveHud">
+                <span class="flex flex-col items-start min-w-0">
+                    <span class="text-[13px]">Öndeki araç</span>
+                    <span class="description text-[11px]!">Otonom kapalıyken de çizilir</span>
+                </span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity=@(hud ? "1" : ".5") aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>@if (!hud) {<path d="M3 3l18 18"/>}</svg>
+            </button>
+            @foreach (var (title, open) in OverlayWindows.Append((Title: "Performans (FPS)", Open: OverlayHandler.Current.PerformanceVisible)))
+            {
+                var t = title; var o = open;
+                <button class=@("arc-menu flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left" + (o ? " aktif" : ""))
+                        title=@(o ? "Gizle" : "Göster")
+                        @onclick=@(() => { if (t == "Performans (FPS)") TogglePerformance(); else ToggleOverlayWindow(t, o); })>
+                    <span class="text-[13px] truncate">@L(t)</span>
+                    @if (o)
+                    {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                    else
+                    {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity=".5" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>
+                    }
+                </button>
+            }
+        </div>
+    </section>
+    @* ARC (2026-11-02): ETS2LA'nın GitHub Sponsor kutusu ve destekçi listesi kaldırıldı. *@
+
+    <Dialog Open="@tanitimAcik" OpenChanged="@((bool value) => { if (!value) TanitimiKapat(); })" Class="max-w-xl!">
+        @{ var adim = ArcRehber.Adimlar[tanitimAdim]; }
+        <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <p class="arc-etiket">ETS2 AUTO DRIVE · @(tanitimAdim + 1)/@ArcRehber.Adimlar.Length</p>
+                <button class="description text-[12px] hover:underline cursor-pointer" @onclick="TanitimiKapat">Atla</button>
+            </div>
+            <h2 class="font-bold text-[20px]">@adim.Baslik</h2>
+            <p class="description text-[13px]!">@adim.Aciklama</p>
+            <ul class="flex flex-col gap-1.5 text-[13px]">
+                @foreach (var madde in adim.Maddeler)
+                {
+                    <li class="flex gap-2"><span class="text-accent">•</span><span>@madde</span></li>
+                }
+            </ul>
+            <div class="flex gap-1.5 justify-center mt-1">
+                @for (int i = 0; i < ArcRehber.Adimlar.Length; i++)
+                {
+                    <span class=@("h-1.5 rounded-full transition-all " + (i == tanitimAdim ? "w-6 bg-accent" : "w-1.5 bg-border"))></span>
+                }
+            </div>
+            <div class="flex gap-2 mt-2">
+                @if (tanitimAdim > 0)
+                {
+                    <button class="button" @onclick="@(() => tanitimAdim--)">Geri</button>
+                }
+                @if (adim.Yol != null)
+                {
+                    <button class="button" @onclick="@(() => TanitimdanGit(adim.Yol))">@adim.Dugme</button>
+                }
+                @if (tanitimAdim < ArcRehber.Adimlar.Length - 1)
+                {
+                    <button class="button button-accent ml-auto" @onclick="@(() => tanitimAdim++)">İleri</button>
+                }
+                else
+                {
+                    <button class="button button-accent ml-auto" @onclick="TanitimiKapat">Bitir</button>
+                }
+            </div>
+        </div>
+    </Dialog>
+
+    <Dialog Open="@NewsSettingsDialogOpen" OpenChanged="@((bool value) => NewsSettingsDialogOpen = value)">
+        <div class="flex flex-col gap-4">
+            <Switch Title=@_("Show Plugin Updates")
+                    Description=@_("Show news articles about plugin updates, be that official or 3rd party plugins.")
+                    Value="@WindowSettings.Current.ShowPluginUpdates"
+                    ValueChanged="@((bool value) => WindowSettings.Current.ShowPluginUpdates = value)" />
+            <Switch Title=@_("Only Show Official News")
+                    Description=@_("Only show news articles from official sources, such as the ETS2LA team or it's developers.")
+                    Value="@WindowSettings.Current.OnlyFromOfficialUsers"
+                    ValueChanged="@((bool value) => WindowSettings.Current.OnlyFromOfficialUsers = value)" />
+            <Switch Title=@_("Translate News Articles")
+                    Description=@_("Translate news articles to your selected display language. This may take a while depending on the number of articles and your internet connection.")
+                    Value="@WindowSettings.Current.TranslateNews"
+                    ValueChanged="@((bool value) => WindowSettings.Current.TranslateNews = value)" />
+            <p class="description mt-2">@_("Press anywhere outside the dialog to close it.")</p>
+        </div>
+    </Dialog>
+
+    <Dialog Open="@UserExpiredDialogueOpen" OpenChanged="@((bool value) => { if (!value) NetworkingClient.Current.TokenExpired = false; })">
+        <div class="flex flex-col gap-4">
+            <p>@(_("Your session has expired or you don't have a connection to our servers. Please log in again if you wish to use server-side features."))</p>
+            <button class="button button-accent w-full! mt-3" @onclick=@(() => { 
+                NetworkingClient.Current.TokenExpired = false; 
+                Navigation.NavigateTo("/settings/account", true); 
+            })>@(_("Go to Account Settings"))</button>
+            <p class="description mt-2">@_("Press anywhere outside the dialog to close it.")</p>
+        </div>
+    </Dialog>
+</div>

@@ -1,0 +1,40 @@
+@page "/nasil-kurulur"
+@inject NavigationManager Navigation
+
+@code {
+    void TanitimiTekrarGoster()
+    {
+        WindowSettings.Current.ArcIntroSeen = false;
+        WindowSettings.Current.Save();
+        Navigation.NavigateTo("/");
+    }
+}
+
+@* ARC: kurulum rehberi; adımlar ArcRehber'de (ilk açılış tanıtımıyla ortak) *@
+<div class="flex flex-col w-full gap-6 p-6 max-w-3xl">
+    <section class="arc-hero">
+        <p class="arc-etiket">REHBER</p>
+        <h1 class="arc-baslik">Nasıl Kurulur</h1>
+        <p class="description text-[13px]! mt-2">Sırayla yap, her adım bir kez yapılır. Takıldığın yerde adımın düğmesi seni doğru sayfaya götürür.</p>
+    </section>
+
+    @foreach (var adim in ArcRehber.Adimlar.Skip(1))
+    {
+        <section class="arc-hero">
+            <h2 class="font-bold text-[16px]">@adim.Baslik</h2>
+            <p class="description text-[12px]! mt-1">@adim.Aciklama</p>
+            <ul class="flex flex-col gap-1.5 mt-3 text-[13px]">
+                @foreach (var madde in adim.Maddeler)
+                {
+                    <li class="flex gap-2"><span class="text-accent">•</span><span>@madde</span></li>
+                }
+            </ul>
+            @if (adim.Yol != null)
+            {
+                <a class="button button-accent mt-4 inline-block" href="@adim.Yol">@adim.Dugme</a>
+            }
+        </section>
+    }
+
+    <button class="button self-start" @onclick="TanitimiTekrarGoster">Tanıtımı tekrar göster</button>
+</div>

@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.Networking</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="Parlot">
+      <HintPath>Parlot.dll</HintPath>
+    </Reference>
+    <Reference Include="Velopack">
+      <HintPath>Velopack.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Notifications">
+      <HintPath>ETS2LA.Notifications.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Backend">
+      <HintPath>ETS2LA.Backend.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="NuGet.Versioning">
+      <HintPath>NuGet.Versioning.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Telemetry">
+      <HintPath>ETS2LA.Telemetry.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

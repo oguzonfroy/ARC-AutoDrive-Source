@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Derlemek için kurulu ETS2 Auto Drive klasörünü ver: dotnet build -p:AutoDriveKlasoru=... -->
+    <AutoDriveKlasoru Condition="'$(AutoDriveKlasoru)' == ''">C:\Program Files\ARC Studio\ARC APP\ETS2 Auto Drive</AutoDriveKlasoru>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.Overlay</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="HexaGen.Runtime">
+      <HintPath>$(AutoDriveKlasoru)\HexaGen.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.GLFW">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.GLFW.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Controls">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.ImGui.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImPlot">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.ImPlot.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.OpenGL3">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.OpenGL3.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.State">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.State.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.ML">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.ML.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Game">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Game.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib">
+      <HintPath>$(AutoDriveKlasoru)\TruckLib.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>$(AutoDriveKlasoru)\ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui.Backends.GLFW">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.ImGui.Backends.GLFW.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui.Backends">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.ImGui.Backends.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.OpenGL.Core">
+      <HintPath>$(AutoDriveKlasoru)\Hexa.NET.OpenGL.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Core">
+      <HintPath>$(AutoDriveKlasoru)\TruckLib.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

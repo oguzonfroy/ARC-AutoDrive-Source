@@ -1,0 +1,61 @@
+@* ARC: Ayarlar > Harita Verisi altında "Hariç tutulan modlar". Seçilen modlar harita okunurken atlanır (sorun çıkaran mod
+   için). Bozuk mod çıkınca gelen uyarıdaki "Hariç tut" düğmesi de bu listeye ekler. Değişiklik bir sonraki harita
+   yüklemesinde geçerli olur. *@
+@namespace ETS2LA.UI.Pages.Settings
+@using System.IO
+@using System.Linq
+@using ETS2LA.Game.Utils
+@using ETS2LA.UI.Shared.Components
+@using ETS2LA.Game
+@using ETS2LA.Game.Data
+
+@code
+{
+    List<string> mevcut = new();
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            var liste = new List<string>();
+            foreach (var kurulum in GameHandler.Current.Installations)
+            {
+                liste.AddRange(DataUtils.FindModsFromModFolder(Path.Combine(kurulum.DocumentsPath, "mod")));
+                liste.AddRange(DataUtils.FindModsFromLogs(kurulum.GetLogFileContents()));
+            }
+            // Daha önce hariç tutulan ama artık klasörde olmayanlar da görünsün ki geri alınabilsin
+            liste.AddRange(GameSettings.Current.IgnoredMods);
+            mevcut = liste.Select(m => m.Replace('\\', '/')).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(Ad, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        catch { }
+    }
+
+    static string Ad(string yol) => yol.Split('/').Last();
+
+    bool HaricMi(string mod) => GameSettings.Current.IgnoredMods.Any(m => string.Equals(m.Replace('\\', '/'), mod, StringComparison.OrdinalIgnoreCase));
+
+    void Degistir(string mod, bool haric)
+    {
+        var ayar = GameSettings.Current;
+        ayar.IgnoredMods.RemoveAll(m => string.Equals(m.Replace('\\', '/'), mod, StringComparison.OrdinalIgnoreCase));
+        if (haric) ayar.IgnoredMods.Add(mod);
+        ayar.Save();
+    }
+}
+
+<SectionTitle Class="mt-8" Title="Hariç tutulan modlar" />
+<p class="description mb-3">Harita okunurken atlanacak modları seç. Sorun çıkaran bir mod varsa burada kapatabilirsin; değişiklik bir sonraki harita yüklemesinde geçerli olur.</p>
+@if (mevcut.Count == 0)
+{
+    <p class="description">Mod bulunamadı.</p>
+}
+else
+{
+    <div class="flex flex-col gap-2">
+        @foreach (var mod in mevcut)
+        {
+            var m = mod;
+            <Switch Title="@Ad(m)" Description="@m" Value="@HaricMi(m)" ValueChanged="@((bool v) => Degistir(m, v))" />
+        }
+    </div>
+}

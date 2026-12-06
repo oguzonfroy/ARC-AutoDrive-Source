@@ -1,0 +1,123 @@
+@* ARC: Ayarlar > Günlük. Auto Drive günlüğünü (ets2la.log) canlı gösterir; yeni satırlar geldikçe güncellenir. *@
+@namespace ETS2LA.UI.Pages.Settings
+@using System.IO
+@using System.Linq
+@page "/settings/logs"
+@layout ETS2LA.UI.Shared.Layouts.SettingsLayout
+@using ETS2LA.UI.Shared.Components
+@using ETS2LA.Logging
+@using System.Diagnostics
+@implements IDisposable
+
+@code
+{
+    record struct Satir(string Seviye, string Mesaj);
+
+    // Tüm sayfa örnekleri aynı listeyi paylaşır; günlük olayına bir kez abone olunur
+    static readonly List<Satir> satirlar = new();
+    static readonly object kilit = new();
+    static bool abone;
+    static event Action? Yeni;
+
+    int GosterilecekSatir = 200;
+    bool AyarlarAcik;
+    bool Duraklat;
+
+    static string DosyaYolu => Path.GetFullPath("ets2la.log");
+
+    protected override void OnInitialized()
+    {
+        lock (kilit)
+        {
+            if (!abone)
+            {
+                abone = true;
+                try
+                {
+                    foreach (var s in LogFileWriter.Current.ReadRecent().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+                        satirlar.Add(Coz(s));
+                }
+                catch { }
+                Logger.OnLog += kayit =>
+                {
+                    lock (kilit)
+                    {
+                        satirlar.Add(new Satir(kayit.Item1, kayit.Item2));
+                        if (satirlar.Count > 5000) satirlar.RemoveRange(0, satirlar.Count - 5000);
+                    }
+                    Yeni?.Invoke();
+                };
+            }
+        }
+        Yeni += Yenile;
+    }
+
+    void Yenile()
+    {
+        if (!Duraklat) InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Yeni -= Yenile;
+
+    // Ekranda ürün adı ARC: çekirdeğin teknik satırlarındaki ETS2LA adı yalnız gösterimde değiştirilir (dosya aynı kalır)
+    static readonly System.Text.RegularExpressions.Regex marka = new("ets2la", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    static string Arc(string m) => marka.Replace(m, x => x.Value == "ets2la" ? "arc" : "ARC");
+
+    static Satir Coz(string satir)
+    {
+        var p = satir.Split(' ', 2);
+        return p.Length < 2 ? new Satir("", satir) : new Satir(p[0], p[1]);
+    }
+
+    List<Satir> Gorunen()
+    {
+        lock (kilit)
+        {
+            return GosterilecekSatir <= 0 ? satirlar.ToList() : satirlar.Skip(Math.Max(0, satirlar.Count - GosterilecekSatir)).ToList();
+        }
+    }
+
+    static string Renk(string seviye) => seviye switch
+    {
+        "ERR" or "ERROR" or "CRT" => "text-red-400",
+        "WRN" or "WARN" => "text-amber-300",
+        "DBG" => "text-text-xs",
+        _ => "text-text-l",
+    };
+
+    void DosyayiAc()
+    {
+        try
+        {
+            if (File.Exists(DosyaYolu))
+                Process.Start(new ProcessStartInfo { FileName = DosyaYolu, UseShellExecute = true });
+        }
+        catch { }
+    }
+}
+
+<div class="flex flex-col w-full p-5 px-8">
+    <p class="description">Bu sayfa yeni günlük satırları geldikçe kendiliğinden güncellenir. Ayarları açmak için <span @onclick="() => AyarlarAcik = true" class="text-text-l cursor-pointer hover:underline">buraya</span> bas.</p>
+    <p class="description text-text-l hover:underline cursor-pointer" @onclick="DosyayiAc">Günlük dosyasını aç</p>
+    <SectionTitle Title="Günlük" Class="mt-3" />
+    @* column-reverse: kaydırma en altta (en yeni satırda) kalır *@
+    <div style="display:flex;flex-direction:column-reverse;overflow-y:auto;max-height:calc(100vh - 220px)">
+        <div>
+            @foreach (var s in Gorunen())
+            {
+                <div class="flex flex-row gap-2 description" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px">
+                    <span class="font-semibold min-w-8 @Renk(s.Seviye)">@s.Seviye</span>
+                    <span style="white-space:pre-wrap;word-break:break-word">@Arc(s.Mesaj)</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <Dialog Open="@AyarlarAcik" OpenChanged="@((bool v) => AyarlarAcik = v)">
+        <div class="flex flex-col gap-4">
+            <Switch Title="Akışı duraklat" Description="Açıkken yeni satırlar ekrana gelmez; günlüğü rahatça okursun." Value="@Duraklat" ValueChanged="@((bool v) => { Duraklat = v; if (!v) StateHasChanged(); })" />
+            <Input Title="Satır sayısı" Description="Gösterilecek son satır sayısı. Hepsini görmek için 0 yaz." Value="@GosterilecekSatir.ToString()" ValueChanged="@((string v) => { if (int.TryParse(v, out var n) && n >= 0) GosterilecekSatir = n; })" />
+            <p class="description mt-2">Kapatmak için pencerenin dışına bas.</p>
+        </div>
+    </Dialog>
+</div>

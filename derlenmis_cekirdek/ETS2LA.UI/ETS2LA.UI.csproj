@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Derlemek için kurulu ETS2 Auto Drive klasörünü ver: dotnet build -p:AutoDriveKlasoru=... -->
+    <AutoDriveKlasoru Condition="'$(AutoDriveKlasoru)' == ''">C:\Program Files\ARC Studio\ARC APP\ETS2 Auto Drive</AutoDriveKlasoru>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.UI</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="ETS2LA.Backend">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Backend.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Controls">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Photino.NET">
+      <HintPath>..\$(AutoDriveKlasoru)\Photino.NET.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Notifications">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Notifications.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Overlay">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Overlay.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Networking">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Networking.dll</HintPath>
+    </Reference>
+    <Reference Include="Photino.Blazor">
+      <HintPath>..\$(AutoDriveKlasoru)\Photino.Blazor.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Game">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Game.dll</HintPath>
+    </Reference>
+    <Reference Include="Markdig">
+      <HintPath>..\$(AutoDriveKlasoru)\Markdig.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.State">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.State.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Audio">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Audio.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.GLFW">
+      <HintPath>..\$(AutoDriveKlasoru)\Hexa.NET.GLFW.dll</HintPath>
+    </Reference>
+    <Reference Include="Velopack">
+      <HintPath>..\$(AutoDriveKlasoru)\Velopack.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.ML">
+      <HintPath>..\$(AutoDriveKlasoru)\ETS2LA.ML.dll</HintPath>
+    </Reference>
+    <Reference Include="NuGet.Versioning">
+      <HintPath>..\$(AutoDriveKlasoru)\NuGet.Versioning.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

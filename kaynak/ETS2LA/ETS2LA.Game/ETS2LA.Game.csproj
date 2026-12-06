@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Derlemek için kurulu ETS2 Auto Drive klasörünü ver: dotnet build -p:AutoDriveKlasoru=... -->
+    <AutoDriveKlasoru Condition="'$(AutoDriveKlasoru)' == ''">C:\Program Files\ARC Studio\ARC APP\ETS2 Auto Drive</AutoDriveKlasoru>
+  </PropertyGroup>
+  <!-- ARC: ETS2LA.Game (upstream 2026.11.5309 kaynağı + ARC yamaları), paketteki DLL'lere karşı derlenir (state_derle deseni). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ETS2LA.Game</AssemblyName>
+    <RootNamespace>ETS2LA.Game</RootNamespace>
+    <Version>1.0.0</Version>
+    <NoWarn>$(NoWarn);CS8618;CS8602;CS8604;CS8600;CS8603;CS8625;CS8601;CS8619;CS8620;CS0168;CS0219;CA1416</NoWarn>
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+    <Paket>$(AutoDriveKlasoru)</Paket>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Paket)\ETS2LA.*.dll" Exclude="$(Paket)\ETS2LA.Game.dll;$(Paket)\ETS2LA.UI.dll;$(Paket)\ETS2LA.dll" Private="false" />
+    <Reference Include="$(Paket)\TruckLib*.dll" Private="false" />
+    <Reference Include="$(Paket)\ARC.HaritaBudama.dll" Private="false" />
+    <Reference Include="$(Paket)\RBush.dll" Private="false" />
+    <Reference Include="$(Paket)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(Paket)\System.Drawing.Common.dll" Private="false" />
+    <Reference Include="$(Paket)\Mono.Options.dll" Private="false" />
+    <Reference Include="$(Paket)\Sprache.dll" Private="false" />
+    <!-- Yalnız Extractor seçenekleri kullanır; çalışma anında paketteki gibi yüklenmez -->
+    <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" Version="9.0.10" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

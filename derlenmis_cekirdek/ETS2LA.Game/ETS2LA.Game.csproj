@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.Game</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="TruckLib.HashFs">
+      <HintPath>TruckLib.HashFs.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Core">
+      <HintPath>TruckLib.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Mono.Options">
+      <HintPath>Mono.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.FileSystemGlobbing">
+      <HintPath>..\..\..\..\..\..\Program Files\dotnet\shared\Microsoft.AspNetCore.App\10.0.14\Microsoft.Extensions.FileSystemGlobbing.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Models">
+      <HintPath>TruckLib.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Sii">
+      <HintPath>TruckLib.Sii.dll</HintPath>
+    </Reference>
+    <Reference Include="Sprache">
+      <HintPath>Sprache.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Notifications">
+      <HintPath>ETS2LA.Notifications.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib">
+      <HintPath>TruckLib.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="ARC.HaritaBudama">
+      <HintPath>ARC.HaritaBudama.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Backend">
+      <HintPath>ETS2LA.Backend.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

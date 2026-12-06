@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Derlemek için kurulu ETS2 Auto Drive klasörünü ver: dotnet build -p:AutoDriveKlasoru=... -->
+    <AutoDriveKlasoru Condition="'$(AutoDriveKlasoru)' == ''">C:\Program Files\ARC Studio\ARC APP\ETS2 Auto Drive</AutoDriveKlasoru>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ARC.HaritaBudama</AssemblyName>
+    <RootNamespace>ARC.HaritaBudama</RootNamespace>
+    <Paket>$(AutoDriveKlasoru)</Paket>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Paket)\ETS2LA.Game.dll" Private="false" />
+    <Reference Include="$(Paket)\ETS2LA.Logging.dll" Private="false" />
+    <Reference Include="$(Paket)\TruckLib.dll" Private="false" />
+    <Reference Include="$(Paket)\TruckLib.Core.dll" Private="false" />
+  </ItemGroup>
+</Project>

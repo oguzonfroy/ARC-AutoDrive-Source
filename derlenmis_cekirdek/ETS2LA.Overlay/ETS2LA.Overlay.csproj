@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ETS2LA.Overlay</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="HexaGen.Runtime">
+      <HintPath>HexaGen.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.GLFW">
+      <HintPath>Hexa.NET.GLFW.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Controls">
+      <HintPath>ETS2LA.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui">
+      <HintPath>Hexa.NET.ImGui.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImPlot">
+      <HintPath>Hexa.NET.ImPlot.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.OpenGL3">
+      <HintPath>Hexa.NET.OpenGL3.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Shared">
+      <HintPath>ETS2LA.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Settings">
+      <HintPath>ETS2LA.Settings.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.State">
+      <HintPath>ETS2LA.State.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.ML">
+      <HintPath>ETS2LA.ML.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Game">
+      <HintPath>ETS2LA.Game.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib">
+      <HintPath>TruckLib.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Translations">
+      <HintPath>ETS2LA.Translations.dll</HintPath>
+    </Reference>
+    <Reference Include="ETS2LA.Logging">
+      <HintPath>ETS2LA.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui.Backends.GLFW">
+      <HintPath>Hexa.NET.ImGui.Backends.GLFW.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.ImGui.Backends">
+      <HintPath>Hexa.NET.ImGui.Backends.dll</HintPath>
+    </Reference>
+    <Reference Include="Hexa.NET.OpenGL.Core">
+      <HintPath>Hexa.NET.OpenGL.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="TruckLib.Core">
+      <HintPath>TruckLib.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

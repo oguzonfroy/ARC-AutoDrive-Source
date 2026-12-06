@@ -1,0 +1,117 @@
+@using ETS2LA.UI.Shared.Overlays
+@using ETS2LA.UI.Shared.Components
+@using ETS2LA.Logging;
+@using ETS2LA.Networking.Settings;
+
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+@code {
+  string currentVersion = "v" + System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "unknown";
+  string subtitle = NetworkingSettings.Current.CurrentUser != null 
+                    ? NetworkingSettings.Current.CurrentUser.Role != Networking.Users.UserRole.User 
+                      ? NetworkingSettings.Current.CurrentUser.Role.ToString() 
+                      : "" 
+                    : "";
+
+  private ElementReference scrollArea;
+  private ElementReference bottomButtons;
+
+  protected override void OnInitialized()
+  {
+    base.OnInitialized();
+    WindowState.Current.NeedsFullReload += (sender, e) => {
+        InvokeAsync(StateHasChanged); 
+    };
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      await JS.InvokeVoidAsync("initScrollDivider", scrollArea, bottomButtons);
+      await JS.InvokeVoidAsync("arcTikSesiAyarla", WindowSettings.Current.ClickSound);
+    }
+  }
+}
+
+<main class="relative flex h-screen w-screen flex-col border border-border rounded-md arc-zemin">
+  <div class="arc-ust-cizgi"></div>
+  <ResizeHandles />
+  <Titlebar />
+  <Notifications />
+    
+  <div class="flex p-1.5 h-full w-full">
+    <!-- Sidebar -->
+    <div class=@((WindowState.Current.IsSidebarOpen ? "w-[210px]" : "w-0") + " transition-all duration-300 ease-in-out pl-1 pr-3 pt-2.5 flex gap-6.5 flex-col h-full")>
+      <div class="flex pl-3 flex-col relative">
+        <div class=@((WindowState.Current.IsSidebarOpen ? " opacity-100" : " opacity-0") + " transition-opacity duration-100 ease-in-out")>
+          <div class="flex items-center gap-1.5">
+            <img src="arc-logo.png" alt="ARC" class="w-9 h-9 rounded-lg" />
+            <div class="flex flex-col leading-tight">
+              <p class="font-bold text-accent text-[13px] tracking-[2px]">ARC</p>
+              <p class="font-bold text-[12px] whitespace-nowrap">ETS2 Auto Drive</p>
+            </div>
+            <p class="text-[12px] mb-px">@subtitle</p>
+          </div>
+          @try
+          {
+            <p class="description text-[11px] font-medium -my-0.5">@currentVersion</p>
+          }
+          catch
+          {
+            <p class="description text-[11px] font-medium -my-0.5">unknown</p>
+          }
+          @* ARC: GPL-3.0 bildirimi (5d) Ayarlar > Açık Kaynak sayfasındadır *@
+          <p class="text-[10px] font-bold tracking-[1px] text-accent mt-0.5 whitespace-nowrap">SEN UĞRAŞMA, ARC UĞRAŞSIN</p>
+        </div>
+
+        <div class="absolute top-0 right-0 w-6 h-6 flex items-center justify-center cursor-pointer" @onclick="() => { WindowState.Current.IsSidebarOpen = !WindowState.Current.IsSidebarOpen; WindowState.Current.RequestFullReload(); }">
+          <div class=@((WindowState.Current.IsSidebarOpen ? "w-3 h-[2px] bg-border" : "w-[2px] h-3 bg-border") + " transition-all duration-300 ease-in-out")></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col flex-1 min-h-0">
+        <div @ref="scrollArea" class="flex flex-col gap-6.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+          <div class=@("flex flex-col gap-0" + (WindowState.Current.IsSidebarOpen ? " opacity-100" : " opacity-0") + " transition-opacity duration-200 ease-in-out")>
+            <SidebarGroupLabel Title=@(_("Main")) />
+            <SidebarButton Name=@(_("Dashboard")) Path="/" Match="NavLinkMatch.All" />
+            <SidebarButton Name=@(_("Visualization")) Path="/visualization" />
+            <SidebarButton Name=@(_("Start Game")) Path="/start" />
+          </div>
+
+          <div class=@("flex flex-col gap-0" + (WindowState.Current.IsSidebarOpen ? " opacity-100" : " opacity-0") + " transition-opacity duration-200 ease-in-out")>
+            <SidebarGroupLabel Title=@(_("Plugins")) />
+            <SidebarButton Name=@(_("Manager")) Path="/plugins/manager" />
+            <SidebarButton Name=@(_("Catalogue")) Path="/plugins/catalogue" />
+            <SidebarButton Name="Nasıl Kurulur" Path="/nasil-kurulur" />
+          </div>
+
+          <div class=@("flex flex-col gap-0" + (WindowState.Current.IsSidebarOpen ? " opacity-100" : " opacity-0") + " transition-opacity duration-200 ease-in-out")>
+            <SidebarGroupLabel Title=@(_("Help")) />
+            @* ARC: kaldırıldı (ETS2LA sunucu özelliği) *@
+            <SidebarButton Name=@(_("Contact Us")) Path="/help/contact" />
+            @* ARC: kaldırıldı (ETS2LA sunucu özelliği) *@
+          </div>
+        </div>
+
+        <div @ref="bottomButtons" class=@("flex flex-col w-full gap-0 mb-4 pt-2 border-t border-border" + (WindowState.Current.IsSidebarOpen ? " opacity-100" : " opacity-0") + " transition-opacity duration-200 ease-in-out")>
+          <SidebarButton Name=@(_("Settings")) Path="/settings" />
+          @if (ArcHub.HubKomutu != null)
+          {
+            @* ARC: diğer ARC uygulamalarındaki gibi Hub'a döner (bu pencere kapanır) *@
+            <button class="arc-menu px-3 py-1 flex rounded-md whitespace-nowrap text-left cursor-pointer" @onclick="ArcHub.OyunDegistir">Oyun Değiştir</button>
+          }
+          @* ARC: kaldırıldı (ETS2LA sunucu özelliği) *@
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="w-full h-full arc-icerik rounded-md rounded-l-lg overflow-y-auto">
+      @* ARC: her sayfa değişiminde giriş animasyonu (@key öğeyi yeniden oluşturur) *@
+      <div @key="Navigation.Uri" class="arc-sayfa h-full">@Body</div>
+    </div>
+  </div>
+</main>
